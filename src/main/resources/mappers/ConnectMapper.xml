@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yesys.connect.ConnectMapper">
+
+  <sql id="connectSearchCondition">
+    WHERE 1 = 1
+    <if test="searchPath    != null and searchPath    != ''"> AND UPPER(cnnt.path)    LIKE CONCAT('%', UPPER(#{searchPath}), '%')   </if>
+    <if test="searchUserId  != null and searchUserId  != ''"> AND UPPER(cnnt.user_id) LIKE CONCAT('%', UPPER(#{searchUserId}), '%') </if>
+    <if test="searchDate    != null and searchDate    != ''"> AND UPPER(cnnt.date)    LIKE CONCAT('%', UPPER(#{searchDate}), '%')   </if>
+  </sql>
+
+  <!-- 건수 -->
+  <select id="selectConnectCount" parameterType="ConnectDTO" resultType="int">
+    SELECT COUNT(*) FROM connect cnnt
+  <include refid="connectSearchCondition" />
+  </select>
+
+  <!-- 목록 -->
+  <select id="selectConnectList" parameterType="ConnectDTO" resultType="ConnectDTO">
+    SELECT cnnt.seq seq
+         , cnnt.path path
+         , cnnt.type_cd typeCd
+         , cnnt.user_id userId
+         , (SELECT nm FROM user WHERE id = cnnt.user_id) userNm
+         , DATE_FORMAT(STR_TO_DATE(cnnt.date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS date
+      FROM connect cnnt
+  <include refid="connectSearchCondition" />
+       ORDER BY
+       <choose>
+         <when test="sortField != null and sortField != ''">
+           <choose>
+             <when test="sortField == 'path'">CONCAT('/', COALESCE(cnnt.type_cd, ''), COALESCE(cnnt.path, ''))</when>
+             <when test="sortField == 'userNm'">userNm</when>
+             <when test="sortField == 'date'">cnnt.date</when>
+             <otherwise>cnnt.seq</otherwise>
+           </choose>
+           <choose>
+             <when test="sortDirection == 'desc'">DESC</when>
+             <otherwise>ASC</otherwise>
+           </choose>
+         </when>
+         <otherwise>cnnt.seq DESC</otherwise>
+       </choose>
+       , cnnt.seq DESC
+     LIMIT #{recordPerPage} OFFSET #{offset}
+  </select>
+
+  <!-- 상세 -->
+  <select id="selectConnectDetail" parameterType="ConnectDTO" resultType="ConnectDTO">
+    SELECT cnnt.seq seq
+         , cnnt.path path
+         , cnnt.type_cd typeCd
+         , cnnt.user_id userId
+         , (SELECT nm FROM user WHERE id = cnnt.user_id) userNm
+         , DATE_FORMAT(STR_TO_DATE(cnnt.date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS date
+      FROM connect cnnt
+     WHERE cnnt.seq = #{seq}
+  </select>
+
+  <!-- 등록 -->
+  <insert id="insertConnect" parameterType="ConnectDTO">
+    <selectKey keyProperty="seq" resultType="String" order="BEFORE">
+      SELECT LPAD(IFNULL(MAX(CAST(seq AS UNSIGNED)), 0) + 1, 10, '0')
+        FROM connect
+    </selectKey>
+    INSERT INTO connect
+         ( seq
+         , path            , type_cd
+         , user_id         , date )
+    VALUES
+         ( #{seq}
+         , #{path}          , #{typeCd}
+         , #{userId}        , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+         )
+  </insert>
+
+  <!-- 수정 -->
+
+  <!-- 삭제 -->
+
+</mapper>

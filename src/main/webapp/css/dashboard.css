@@ -1,0 +1,21 @@
+.dashboard { padding-bottom: 24px; }
+.dashboard-filter { display: flex; align-items: center; gap: 10px; margin: 18px 0; }
+.dashboard-filter label { font-weight: 600; }
+.dashboard-filter select { width: auto; min-width: 110px; }
+.dashboard-organizations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: start; gap: 16px; }
+.dashboard-org { min-width: 0; border: 1px solid #bbc8d5; border-radius: 8px; padding: 14px; background: #fff; }
+.dashboard-org h3, .dashboard-org h4, .dashboard-org h5 { margin: 0; overflow-wrap: anywhere; }
+.dashboard-org h3 { font-size: 1.1rem; }
+.dashboard-org h4 { font-size: 1rem; }
+.dashboard-org h5 { font-size: .95rem; }
+.dashboard-children { display: grid; gap: 10px; margin-top: 12px; }
+.dashboard-level-2 { background: #f7f9fc; }
+.dashboard-level-3 { background: #fff; border-color: #d3dbe4; }
+#dashboardStatus:empty { display: none; }
+
+.dashboard-statistics { margin-top: 8px; color: #495057; font-size: .9rem; }
+.dashboard-statistics p { margin: 4px 0 0; }
+
+.dashboard-level-1 > summary { cursor: pointer; }
+.dashboard-level-1 > summary h3 { display: inline; }
+.dashboard-level-1 > summary:focus-visible { outline: 3px solid #93b4fd; outline-offset: 3px; }

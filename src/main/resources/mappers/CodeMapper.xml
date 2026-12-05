@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yesys.code.CodeMapper">
+
+  <select id="selectCodeGrpList" parameterType="CodeDTO" resultType="CodeDTO">
+    SELECT grp FROM code GROUP BY grp
+  </select>
+
+  <sql id="codeSearchCondition">
+    WHERE 1 = 1
+    <if test="searchGrp   != null and searchGrp   != ''"> AND UPPER(cod.grp)    LIKE CONCAT('%', UPPER(#{searchGrp}), '%')  </if>
+    <if test="searchCd    != null and searchCd    != ''"> AND UPPER(cod.cd)     LIKE CONCAT('%', UPPER(#{searchCd}), '%')   </if>
+    <if test="searchNm    != null and searchNm    != ''"> AND UPPER(cod.nm)     LIKE CONCAT('%', UPPER(#{searchNm}), '%')   </if>
+    <if test="searchSort  != null and searchSort  != ''"> AND UPPER(cod.sort)   LIKE CONCAT('%', UPPER(#{searchSort}), '%') </if>
+    <if test="searchUseYn != null and searchUseYn != ''"> AND cod.use_yn =    #{searchUseYn} </if>
+	<if test="searchDelYn != null and searchDelYn != ''"> AND cod.del_yn =    #{searchDelYn} </if>
+  </sql>
+
+  <select id="selectCodeCount" parameterType="CodeDTO" resultType="int">
+    SELECT COUNT(*) FROM code cod
+  <include refid="codeSearchCondition" />
+  </select>
+
+  <select id="selectCodeList" parameterType="CodeDTO" resultType="CodeDTO">
+    SELECT cod.grp               , cod.cd             , cod.nm         , cod.sort
+         , cod.use_yn useYn      , cod.del_yn delYn
+         , cod.REG_USER_ID regUserId
+         , (SELECT nm FROM user WHERE id = cod.reg_user_id) regUserNm
+         , DATE_FORMAT(STR_TO_DATE(cod.reg_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS regDate
+         , cod.UPD_USER_ID updUserId
+         , (SELECT nm FROM user WHERE id = cod.upd_user_id) updUserNm
+         , DATE_FORMAT(STR_TO_DATE(cod.upd_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS updDate
+      FROM code cod
+  <include refid="codeSearchCondition" />
+       ORDER BY
+       <choose>
+         <when test="sortField != null and sortField != ''">
+           <choose>
+             <when test="sortField == 'grp'">cod.grp</when>
+             <when test="sortField == 'nm'">cod.nm</when>
+             <when test="sortField == 'cd'">cod.cd</when>
+             <when test="sortField == 'sort'">cod.sort</when>
+             <when test="sortField == 'regDate'">cod.REG_DATE</when>
+             <when test="sortField == 'useYn'">cod.use_yn</when>
+             <otherwise>cod.grp, cod.nm</otherwise>
+           </choose>
+           <choose>
+             <when test="sortDirection == 'desc'">DESC</when>
+             <otherwise>ASC</otherwise>
+           </choose>
+         </when>
+         <otherwise>cod.grp ASC, cod.sort ASC</otherwise>
+       </choose>
+       , cod.cd ASC
+     LIMIT #{recordPerPage} OFFSET #{offset}
+  </select>
+
+  <select id="selectCodeDetail" parameterType="String" resultType="CodeDTO">
+    SELECT cod.grp               , cod.cd             , cod.nm         , cod.sort
+         , cod.use_yn useYn      , cod.del_yn delYn
+         , cod.REG_USER_ID regUserId
+         , (SELECT nm FROM user WHERE id = cod.reg_user_id) regUserNm
+         , DATE_FORMAT(STR_TO_DATE(cod.reg_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS regDate
+         , cod.UPD_USER_ID updUserId
+         , (SELECT nm FROM user WHERE id = cod.upd_user_id) updUserNm
+         , DATE_FORMAT(STR_TO_DATE(cod.upd_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS updDate
+      FROM code cod
+     WHERE cod.cd = #{cd}
+  </select>
+
+  <insert id="insertCode" parameterType="CodeDTO">
+    INSERT INTO code
+         ( grp          , cd
+         , nm           , sort           , use_yn     , del_yn
+         , REG_USER_ID  , REG_DATE )
+    VALUES
+         ( #{grp}       , #{cd}
+         , #{nm}        , #{sort}        , #{useYn}   , #{delYn}
+         , #{regUserId} , DATE_FORMAT(NOW(), '%Y%m%d%H%i%s') )
+  </insert>
+
+  <update id="updateCode" parameterType="CodeDTO">
+    UPDATE code
+       SET cd = #{cd}
+       <if test="nm    != null and nm    != ''"> , nm     = #{nm} </if>
+       <if test="sort  != null                "> , sort   = #{sort} </if>
+       <if test="useYn != null and useYn != ''"> , use_yn = #{useYn} </if>
+       <if test="delYn != null and delYn != ''"> , del_yn = #{delYn} </if>
+         , UPD_USER_ID = #{updUserId}
+         , UPD_DATE    = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+     WHERE cd = #{cd}
+  </update>
+
+  <delete id="deleteCode" parameterType="String">
+    DELETE FROM code
+     WHERE cd = #{cd}
+  </delete>
+
+</mapper>

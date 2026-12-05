@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yesys.attach.AttachMapper">
+
+  <resultMap id="attachResult" type="com.yesys.attach.AttachDTO">
+    <constructor>
+      <idArg column="id" javaType="String"/>
+      <arg column="path" javaType="String"/>
+      <arg column="org_file_nm" javaType="String"/>
+      <arg column="save_file_nm" javaType="String"/>
+      <arg column="file_size" javaType="java.lang.Long"/>
+    </constructor>
+  </resultMap>
+
+  <!-- Count each live attachment once within the selected menu. -->
+  <select id="selectMenuSummary" resultType="map">
+    SELECT COUNT(*) AS fileCount, COALESCE(SUM(att.file_size), 0) AS totalKb
+      FROM attach att
+     WHERE COALESCE(att.del_yn, 'N') = 'N'
+       AND EXISTS (
+         SELECT 1 FROM
+         <choose>
+           <when test="menu == 'apart'">apart</when>
+           <when test="menu == 'board'">board</when>
+           <when test="menu == 'student'">student</when>
+           <when test="menu == 'contractor'">contractor</when>
+           <when test="menu == 'agency'">agency</when>
+           <when test="menu == 'user'">user</when>
+           <when test="menu == 'project'">project</when>
+           <when test="menu == 'projectrun'">project_run</when>
+         </choose>
+         item
+         WHERE COALESCE(item.del_yn, 'N') = 'N'
+           AND att.parent_table = <choose>
+             <when test="menu == 'projectrun'">'project_run'</when>
+             <otherwise>#{menu}</otherwise>
+           </choose>
+           AND att.parent_id = <choose>
+             <when test="menu == 'projectrun'">CONCAT(item.project_id, ':', item.run_seq)</when>
+             <otherwise>item.id</otherwise>
+           </choose>
+       )
+  </select>
+  <sql id="attachmentPurposeCondition">
+    <if test="filePurpose != null and filePurpose != ''">
+      AND COALESCE(NULLIF(file_purpose, ''), 'DEFAULT') = #{filePurpose}
+    </if>
+  </sql>
+
+  <select id="selectAttachList" resultMap="attachResult">
+    SELECT id, path, org_file_nm, save_file_nm, file_size
+      FROM attach
+     WHERE parent_table = #{parentTable}
+       AND parent_id = #{parentId}
+       <include refid="attachmentPurposeCondition"/>
+       AND COALESCE(del_yn, 'N') = 'N'
+     ORDER BY REG_DATE, id
+  </select>
+
+  <select id="selectAttachForUpdate" resultMap="attachResult" useCache="false" flushCache="true">
+    SELECT id, path, org_file_nm, save_file_nm, file_size
+      FROM attach
+     WHERE id = #{id}
+       AND parent_table = #{parentTable}
+       AND parent_id = #{parentId}
+       <include refid="attachmentPurposeCondition"/>
+       AND COALESCE(del_yn, 'N') = 'N'
+       FOR UPDATE
+  </select>
+
+  <select id="selectMaxAttachNumber" resultType="long" useCache="false" flushCache="true">
+    SELECT COALESCE(MAX(CAST(SUBSTRING(id, 3) AS UNSIGNED)), 0)
+      FROM attach
+     WHERE id REGEXP '^at[0-9]+$'
+  </select>
+
+  <insert id="insertAttach">
+    INSERT INTO attach
+         ( id, parent_table, parent_id
+         , path, org_file_nm, save_file_nm, file_size
+         , file_purpose, del_yn
+         , REG_USER_ID, REG_DATE
+         )
+    VALUES
+         ( #{file.id}, #{parentTable}, #{parentId}
+         , #{file.path}, #{file.orgFileNm}, #{file.saveFileNm}, #{file.fileSize},
+          #{filePurpose}, 'N'
+         , #{userId}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+         )
+  </insert>
+
+  <delete id="deleteAttach">
+    DELETE FROM attach
+     WHERE id = #{id}
+       AND parent_table = #{parentTable}
+       AND parent_id = #{parentId}
+       <include refid="attachmentPurposeCondition"/>
+  </delete>
+
+  <!-- Named locks must execute on the transaction's connection without caching. -->
+  <select id="acquireIdLock" resultType="java.lang.Integer" useCache="false" flushCache="true">
+    SELECT GET_LOCK('edu.attach.id', 10)
+  </select>
+
+  <select id="releaseIdLock" resultType="java.lang.Integer" useCache="false" flushCache="true">
+    SELECT RELEASE_LOCK('edu.attach.id')
+  </select>
+</mapper>

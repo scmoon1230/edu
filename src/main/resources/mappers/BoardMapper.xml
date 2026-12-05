@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yesys.board.BoardMapper">
+
+  <sql id="boardSearchCondition">
+    WHERE 1 = 1
+    <if test="searchId      != null and searchId      != ''"> AND UPPER(brd.id)      LIKE CONCAT('%', UPPER(#{searchId}), '%')      </if>
+    <if test="searchTitle   != null and searchTitle   != ''"> AND UPPER(brd.title)   LIKE CONCAT('%', UPPER(#{searchTitle}), '%')   </if>
+    <if test="searchContent != null and searchContent != ''"> AND UPPER(brd.content) LIKE CONCAT('%', UPPER(#{searchContent}), '%') </if>
+	<if test="searchDelYn   != null and searchDelYn   != ''"> AND brd.del_yn  =    #{searchDelYn} </if>
+  </sql>
+
+  <!-- 건수 -->
+  <select id="selectBoardCount" parameterType="BoardDTO" resultType="int">
+    SELECT COUNT(*) FROM board brd
+  <include refid="boardSearchCondition" />
+  </select>
+
+  <!-- 목록 -->
+  <select id="selectBoardList" parameterType="BoardDTO" resultType="BoardDTO">
+    SELECT brd.id                   , brd.title              , brd.content
+         , brd.del_yn delYn
+         , brd.reg_user_id regUserId
+         , (SELECT nm FROM user WHERE id = brd.reg_user_id) regUserNm
+         , DATE_FORMAT(STR_TO_DATE(brd.reg_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS regDate
+         , brd.upd_user_id updUserId
+         , (SELECT nm FROM user WHERE id = brd.upd_user_id) updUserNm
+         , DATE_FORMAT(STR_TO_DATE(brd.upd_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS updDate
+         , (SELECT COUNT(*) FROM attach att
+             WHERE att.parent_table = 'board' AND att.parent_id = brd.id
+               AND COALESCE(att.del_yn, 'N') = 'N') attachmentCount
+         , (SELECT COALESCE(SUM(att.file_size), 0) FROM attach att
+             WHERE att.parent_table = 'board' AND att.parent_id = brd.id
+               AND COALESCE(att.del_yn, 'N') = 'N') attachmentTotalKb
+      FROM board brd
+  <include refid="boardSearchCondition" />
+       ORDER BY
+       <choose>
+         <when test="sortField != null and sortField != ''">
+           <choose>
+             <when test="sortField == 'id'">brd.id</when>
+             <when test="sortField == 'title'">brd.title</when>
+             <when test="sortField == 'regUserNm'">regUserNm</when>
+             <when test="sortField == 'regDate'">brd.reg_date</when>
+             <otherwise>brd.reg_date</otherwise>
+           </choose>
+           <choose>
+             <when test="sortDirection == 'desc'">DESC</when>
+             <otherwise>ASC</otherwise>
+           </choose>
+         </when>
+         <otherwise>brd.reg_date DESC</otherwise>
+       </choose>
+       , brd.id ASC
+     LIMIT #{recordPerPage} OFFSET #{offset}
+  </select>
+
+  <!-- 상세 -->
+  <select id="selectBoardDetail" parameterType="String" resultType="BoardDTO">
+    SELECT brd.id                   , brd.title              , brd.content
+         , brd.del_yn delYn
+         , brd.reg_user_id regUserId
+         , (SELECT nm FROM user WHERE id = brd.reg_user_id) regUserNm
+         , DATE_FORMAT(STR_TO_DATE(brd.reg_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS regDate
+         , brd.upd_user_id updUserId
+         , (SELECT nm FROM user WHERE id = brd.upd_user_id) updUserNm
+         , DATE_FORMAT(STR_TO_DATE(brd.upd_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS updDate
+      FROM board brd
+     WHERE brd.id = #{id}
+  </select>
+
+  <!-- 등록 -->
+  <insert id="insertBoard" parameterType="BoardDTO">
+    <selectKey keyProperty="id" resultType="String" order="BEFORE">
+      SELECT CONCAT('b', LPAD(next_id, GREATEST(5, CHAR_LENGTH(next_id)), '0'))
+        FROM (SELECT IFNULL(MAX(CAST(SUBSTRING(id, 2) AS UNSIGNED)), 0) + 1 AS next_id
+                FROM board WHERE id REGEXP '^b[0-9]+$'
+             ) AS board_sequence
+    </selectKey>
+    INSERT INTO board
+         ( id          , title       , content
+         , del_yn
+         , reg_user_id , reg_date )
+    VALUES
+         ( #{id}       , #{title}    , #{content}
+         , #{delYn}
+         , #{regUserId}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s') )
+  </insert>
+
+  <!-- 수정 -->
+  <update id="updateBoard" parameterType="BoardDTO">
+    UPDATE board
+       SET id = #{id}
+       <if test="title    != null and title != ''"> , title     = #{title} </if>
+       <if test="content  != null                "> , content   = #{content} </if>
+       <if test="delYn    != null and delYn != ''"> , del_yn    = #{delYn} </if>
+         , upd_user_id = #{updUserId}
+         , upd_date    = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+     WHERE id = #{id}
+  </update>
+
+  <!-- 삭제 -->
+  <delete id="deleteBoard" parameterType="String">
+    DELETE FROM board
+     WHERE id = #{id}
+  </delete>
+
+</mapper>

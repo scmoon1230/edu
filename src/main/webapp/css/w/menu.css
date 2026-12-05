@@ -1,0 +1,62 @@
+.pc-header { position:fixed; top:0; left:0; right:0; height:52px; z-index:100; display:flex; align-items:center; gap:24px; padding:0 32px; background:#fff; border-bottom:1px solid #e0e6ef; }
+.brand { flex-shrink:0; color:#1e40af; font-size:23px; font-weight:800; text-decoration:none; white-space:nowrap; }
+.brand small { margin-left:14px; font-size:13px; color:#64748b; font-weight:400; }
+.pc-nav { display:flex; flex:1 1 auto; min-width:0; align-items:center; gap:4px; overflow-x:auto; padding:6px 3px; }
+.pc-nav a { flex-shrink:0; display:block; padding:10px 12px; border-radius:7px; color:#475569; text-decoration:none; font-weight:600; white-space:nowrap; }
+.pc-nav a:hover { background:#f1f5f9; }
+.pc-nav a.active { background:#eaf1ff; color:#2563eb; }
+.pc-account { display:flex; flex-shrink:0; gap:16px; align-items:center; white-space:nowrap; }
+.pc-account > span { max-width:160px; overflow:hidden; text-overflow:ellipsis; }
+.pc-account a { color:#475569; font-size:13px; text-decoration:none; padding:7px 12px; border:1px solid #e0e6ef; border-radius:6px; }
+.skip-link { position:fixed; left:16px; top:-80px; z-index:200; padding:12px; background:#fff; color:#2563eb; }
+.skip-link:focus { top:8px; }
+@media(max-width:1200px) {
+ .pc-header { gap:16px; padding:0 24px; }
+ .pc-nav a { padding:10px; }
+ .pc-account { gap:8px; }
+}
+@media(max-width:800px) {
+ .pc-header { position:relative; gap:12px; padding:0 16px; }
+ .brand small { display:none; }
+ .pc-nav a { padding:8px 10px; }
+ .pc-account > span { max-width:80px; }
+}
+
+/* Profile entry in the PC account menu. */
+.pc-account .pc-profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 220px;
+    height: 38px;
+    padding: 4px 10px 4px 5px;
+    border-color: #dbe5f4;
+    border-radius: 20px;
+    background: #f8faff;
+    color: #334155;
+    transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+.pc-profile-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e5edff;
+    color: #2563eb;
+}
+.pc-profile-avatar svg { width: 19px; height: 19px; }
+.pc-profile-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.pc-profile-suffix { flex-shrink: 0; margin-left: -4px; color: #64748b; }
+.pc-profile-edit { flex-shrink: 0; width: 15px; height: 15px; margin-left: 3px; color: #64748b; }
+.pc-account .pc-profile-link:hover { background: #eaf1ff; border-color: #a9c4f5; color: #1d4ed8; }
+.pc-profile-link:hover .pc-profile-edit { color: #2563eb; }
+.pc-account .pc-profile-link:focus-visible { outline: 3px solid #93b4ff; outline-offset: 3px; }
+@media (max-width: 800px) {
+    .pc-account .pc-profile-link { max-width: 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pc-account .pc-profile-link { transition: none; }
+}

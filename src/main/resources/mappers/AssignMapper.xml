@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yesys.assign.AssignMapper">
+
+  <select id="selectAssignments" parameterType="list" resultType="map">
+    SELECT a.person_id AS personId, a.`year` AS year, a.org_id AS orgId,
+           NULLIF(CONCAT_WS(' / ',
+             CASE WHEN gp.id != 'EDU' THEN COALESCE(NULLIF(gp.nm,''),gp.id) END,
+             CASE WHEN p.id != 'EDU' THEN COALESCE(NULLIF(p.nm,''),p.id) END,
+             COALESCE(NULLIF(o.nm,''),NULLIF(a.org_id,''))), '') AS orgNm
+      FROM assign a
+      LEFT JOIN org o ON o.id=a.org_id AND o.`year`=a.`year`
+      LEFT JOIN org p ON p.id=o.parent_id AND p.`year`=o.`year`
+      LEFT JOIN org gp ON gp.id=p.parent_id AND gp.`year`=p.`year`
+     WHERE a.person_id IN
+       <foreach collection="list" item="id" open="(" separator="," close=")">#{id}</foreach>
+     ORDER BY a.`year` DESC, a.org_id ASC
+  </select>
+
+  <select id="assignUsers" parameterType="map" resultType="map">
+    SELECT DISTINCT u.id, u.nm, u.login_id AS loginId
+      FROM assign a JOIN user u ON u.id=a.person_id
+     WHERE a.`year`=#{year} AND a.org_id=#{orgId}
+       AND COALESCE(u.del_yn,'N')='N'
+     ORDER BY u.nm, u.id
+  </select>
+
+  <select id="assignStudents" parameterType="map" resultType="map">
+    SELECT DISTINCT s.id, s.nm
+      FROM assign a JOIN student s ON s.id=a.person_id
+     WHERE a.`year`=#{year} AND a.org_id=#{orgId}
+       AND COALESCE(s.del_yn,'N')='N'
+     ORDER BY s.nm, s.id
+  </select>
+
+  <insert id="insertUserAssignment" parameterType="map">
+    INSERT INTO assign
+         ( `year` , org_id  , person_id  )
+    VALUES
+         ( #{year}, #{orgId}, #{personId})
+  </insert>
+
+  <select id="selectUserOrganization" parameterType="String" resultType="UserDTO">
+    SELECT org_id AS orgId
+         , `year` AS orgYear
+      FROM assign
+     WHERE person_id = #{id}
+  ORDER BY `year` DESC, org_id ASC LIMIT 1
+  </select>
+
+  <delete id="deleteUserOrganization" parameterType="map">
+    DELETE FROM assign
+     WHERE person_id = #{personId}
+       AND `year` &lt;=> #{year}
+  </delete>
+
+  <select id="assignment" parameterType="String" resultType="StudentDTO">
+    SELECT org_id orgId,`year` orgYear FROM assign WHERE person_id=#{id}
+    ORDER BY `year` DESC,org_id ASC LIMIT 1
+  </select>
+
+  <delete id="deleteAssignment" parameterType="map">
+    DELETE FROM assign WHERE person_id=#{personId} AND `year` &lt;=> #{year}
+  </delete>
+
+  <insert id="insertAssignment" parameterType="map">
+    INSERT INTO assign (`year`,org_id,person_id) VALUES (#{year},#{orgId},#{personId})
+  </insert>
+
+  <sql id="userListOrgNm">(SELECT NULLIF(CONCAT_WS(' / ',
+                       CASE WHEN grandparent.id != 'EDU' THEN COALESCE(NULLIF(grandparent.nm, ''), grandparent.id) END,
+                       CASE WHEN parent.id != 'EDU' THEN COALESCE(NULLIF(parent.nm, ''), parent.id) END,
+                       COALESCE(NULLIF(dept.nm, ''), NULLIF(a.org_id, ''))), '')
+              FROM assign a
+              LEFT JOIN org dept ON dept.id = a.org_id AND dept.year = a.year
+              LEFT JOIN org parent ON parent.id = dept.parent_id AND parent.year = dept.year
+              LEFT JOIN org grandparent ON grandparent.id = parent.parent_id AND grandparent.year = parent.year
+             WHERE a.person_id = usr.id
+             ORDER BY a.`year` DESC, a.org_id ASC LIMIT 1)
+  </sql>
+
+  <sql id="studentListOrgNm">(SELECT NULLIF(CONCAT_WS(' / ',
+        CASE WHEN gp.id != 'EDU' THEN COALESCE(NULLIF(gp.nm,''),gp.id) END,
+        CASE WHEN p.id != 'EDU' THEN COALESCE(NULLIF(p.nm,''),p.id) END,
+        COALESCE(NULLIF(o.nm,''),NULLIF(a.org_id,''))), '')
+       FROM assign a LEFT JOIN org o ON o.id=a.org_id AND o.year=a.year
+       LEFT JOIN org p ON p.id=o.parent_id AND p.year=o.year LEFT JOIN org gp ON gp.id=p.parent_id AND gp.year=p.year
+       WHERE a.person_id=s.id
+       ORDER BY a.`year` DESC,a.org_id ASC LIMIT 1)
+  </sql>
+
+  <select id="selectCurrent" parameterType="string" resultType="map">
+    SELECT `year` AS year, org_id AS orgId FROM assign WHERE person_id=#{personId}
+  </select>
+
+  <insert id="insertOne" parameterType="map">
+    INSERT INTO assign (`year`,org_id,person_id) VALUES (#{year},#{orgId},#{personId})
+  </insert>
+
+  <delete id="deleteOne" parameterType="map">
+    DELETE FROM assign WHERE person_id=#{personId} AND `year`=#{year} AND org_id=#{orgId}
+  </delete>
+
+  <select id="attendClasses" parameterType="string" resultType="OrgDTO">
+    SELECT DISTINCT o.year, o.id,
+           CONCAT_WS(' / ',
+             CASE WHEN gp.id != 'EDU' THEN COALESCE(NULLIF(gp.nm,''), gp.id) END,
+             CASE WHEN p.id != 'EDU' THEN COALESCE(NULLIF(p.nm,''), p.id) END,
+             COALESCE(NULLIF(o.nm,''), o.id)) AS nm, o.sort
+      FROM assign a JOIN org o ON o.id=a.org_id AND o.year=a.year
+      LEFT JOIN org p ON p.id=o.parent_id AND p.year=o.year
+      LEFT JOIN org gp ON gp.id=p.parent_id AND gp.year=p.year
+     WHERE a.person_id=#{id} AND o.use_yn='Y' AND o.del_yn='N'
+       AND NOT EXISTS (SELECT 1 FROM org child WHERE child.year=o.year AND child.parent_id=o.id
+                         AND child.use_yn='Y' AND child.del_yn='N')
+     ORDER BY o.year DESC, o.sort ASC, o.id ASC
+  </select>
+  <select id="attendStudents" parameterType="map" resultType="map">
+    SELECT DISTINCT s.id, s.nm,
+           (SELECT t.attend_yn FROM attend t WHERE t.day=#{day} AND t.org_id=#{orgId} AND t.student_id=s.id LIMIT 1) AS attendYn,
+           (SELECT t.comment FROM attend t WHERE t.day=#{day} AND t.org_id=#{orgId} AND t.student_id=s.id LIMIT 1) AS comment
+      FROM assign a JOIN student s ON s.id=a.person_id
+     WHERE a.year=#{year} AND a.org_id=#{orgId} AND COALESCE(s.del_yn,'N')='N'
+     ORDER BY s.nm, s.id
+  </select>
+  <delete id="deleteAttendance" parameterType="map">
+    DELETE FROM attend WHERE day=#{day} AND org_id=#{orgId} AND student_id=#{studentId}
+  </delete>
+  <insert id="insertAttendance" parameterType="map">
+    INSERT INTO attend (day,org_id,student_id,attend_yn,comment)
+    VALUES (#{day},#{orgId},#{studentId},#{attendYn},#{comment})
+  </insert>
+</mapper>

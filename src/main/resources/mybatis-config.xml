@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+  PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+
+  <properties resource="db.properties"/>
+
+  <settings>
+    <setting name="logImpl" value="NO_LOGGING"/>
+  </settings>
+
+  <typeAliases>
+    <typeAlias alias="BoardDTO" type="com.yesys.board.BoardDTO"/>
+    <typeAlias alias="OrgDTO" type="com.yesys.org.OrgDTO"/>
+    <typeAlias alias="CodeDTO" type="com.yesys.code.CodeDTO"/>
+    <typeAlias alias="ConnectDTO" type="com.yesys.connect.ConnectDTO"/>
+    <typeAlias alias="PageDTO" type="com.yesys.comm.PageDTO"/>
+    <typeAlias alias="StudentDTO" type="com.yesys.student.StudentDTO"/>
+    <typeAlias alias="UserDTO" type="com.yesys.user.UserDTO"/>
+    <typeAlias alias="PrprtDTO" type="com.yesys.prprt.PrprtDTO"/>
+  </typeAliases>
+
+  <plugins>
+    <plugin interceptor="com.yesys.comm.SqlLoggingInterceptor"/>
+  </plugins>
+
+  <environments default="development">
+    <environment id="development">
+      <transactionManager type="JDBC"/>
+      <dataSource type="POOLED">
+        <property name="driver" value="${db.driver}"/>
+        <property name="url" value="${db.url}"/>
+        <property name="username" value="${db.username}"/>
+        <property name="password" value="${db.password}"/>
+        <property name="poolPingEnabled" value="true"/>
+        <property name="poolPingQuery" value="SELECT 1"/>
+        <property name="poolPingConnectionsNotUsedFor" value="0"/>
+      </dataSource>
+    </environment>
+  </environments>
+
+  <mappers>
+    <mapper resource="mappers/AttachMapper.xml"/>
+    <mapper resource="mappers/BoardMapper.xml"/>
+    <mapper resource="mappers/CodeMapper.xml"/>
+    <mapper resource="mappers/AssignMapper.xml"/>
+    <mapper resource="mappers/OrgMapper.xml"/>
+    <mapper resource="mappers/ConnectMapper.xml"/>
+    <mapper resource="mappers/UserMapper.xml"/>
+    <mapper resource="mappers/StudentMapper.xml"/>
+    <mapper resource="mappers/StudAttendMapper.xml"/>
+    <mapper resource="mappers/PrprtMapper.xml"/>
+  </mappers>
+
+</configuration>

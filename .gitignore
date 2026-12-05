@@ -1,0 +1,4 @@
+/target/
+/build/
+/logs/
+/src/main/resources/db.properties

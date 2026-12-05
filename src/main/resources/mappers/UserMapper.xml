@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yesys.user.UserMapper">
+  <select id="selectPagePreference" resultType="java.lang.Integer">
+    SELECT CASE WHEN #{mode} = 'm' THEN rowcnt_mobile ELSE rowcnt_pc END
+      FROM user WHERE id = #{id}
+  </select>
+
+  <update id="updatePagePreference">
+    UPDATE user
+    <choose>
+      <when test='mode == "m"'>SET rowcnt_mobile = #{size}</when>
+      <otherwise>SET rowcnt_pc = #{size}</otherwise>
+    </choose>
+    WHERE id = #{id}
+  </update>
+
+
+
+  <sql id="userSearchCondition">
+    WHERE 1 = 1
+      AND (usr.login_id IS NULL OR usr.login_id != 'sys')
+    <if test="searchLoginId   != null and searchLoginId   != ''"> AND UPPER(usr.login_id)   LIKE CONCAT('%', UPPER(#{searchLoginId}), '%')   </if>
+    <if test="searchNm        != null and searchNm        != ''"> AND UPPER(usr.nm)         LIKE CONCAT('%', UPPER(#{searchNm}), '%')        </if>
+    <if test="searchPhone     != null and searchPhone     != ''"> AND UPPER(usr.phone)      LIKE CONCAT('%', UPPER(#{searchPhone}), '%')     </if>
+    <if test="searchRankCd    != null and searchRankCd    != ''"> AND UPPER(usr.rank_cd)    LIKE CONCAT('%', UPPER(#{searchRankCd}), '%')    </if>
+    <if test="searchRoleCd    != null and searchRoleCd    != ''"> AND UPPER(usr.role_cd)    LIKE CONCAT('%', UPPER(#{searchRoleCd}), '%')    </if>
+    <if test="searchTypeCd != null and searchTypeCd != &apos;&apos;"> AND usr.type_cd = #{searchTypeCd} </if>
+    <if test="searchApproveYn != null and searchApproveYn != &apos;&apos;"> AND usr.approve_yn = #{searchApproveYn} </if>
+    <if test="searchUseYn     != null and searchUseYn     != ''"> AND usr.use_yn     =    #{searchUseYn} </if>
+	<if test="searchDelYn     != null and searchDelYn     != ''"> AND usr.del_yn     =    #{searchDelYn} </if>
+  </sql>
+
+  <select id="selectUserCount" parameterType="UserDTO" resultType="int">
+    SELECT COUNT(*) FROM user usr
+  <include refid="userSearchCondition" />
+  </select>
+
+  <select id="selectUserList" parameterType="UserDTO" resultType="UserDTO">
+    SELECT <include refid="com.yesys.assign.AssignMapper.userListOrgNm"/> AS orgNm,
+           usr.id, usr.login_id AS loginId            , usr.nm
+         , usr.birth, usr.gender, usr.phone                
+         , usr.rank_cd rankCd
+         , (SELECT NM FROM code WHERE grp='USER_RANK' AND CD = usr.rank_cd ) rankNm
+         , usr.role_cd roleCd
+         , (SELECT NM FROM code WHERE grp='USER_ROLE' AND CD = usr.role_cd ) roleNm
+         , usr.type_cd typeCd
+         , COALESCE((SELECT NM FROM code WHERE grp = 'USER_TYPE' AND cd = usr.type_cd), usr.type_cd) typeNm
+         , usr.comment
+         , usr.approve_yn approveYn, usr.use_yn useYn         , usr.del_yn delYn
+         , usr.reg_user_id regUserId
+         , (SELECT nm FROM user WHERE id = usr.reg_user_id) regUserNm
+         , DATE_FORMAT(STR_TO_DATE(usr.reg_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS regDate
+         , usr.upd_user_id updUserId
+         , (SELECT nm FROM user WHERE id = usr.upd_user_id) updUserNm
+         , DATE_FORMAT(STR_TO_DATE(usr.upd_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS updDate
+         , (SELECT COUNT(*) FROM attach att
+             WHERE att.parent_table = 'user' AND att.parent_id = usr.id
+               AND COALESCE(att.del_yn, 'N') = 'N') attachmentCount
+         , (SELECT COALESCE(SUM(att.file_size), 0) FROM attach att
+             WHERE att.parent_table = 'user' AND att.parent_id = usr.id
+               AND COALESCE(att.del_yn, 'N') = 'N') attachmentTotalKb
+      FROM user usr
+  <include refid="userSearchCondition" />
+       ORDER BY
+       <choose>
+         <when test="sortField != null and sortField != ''">
+           <choose>
+             <when test="sortField == 'orgNm'">orgNm</when>
+             <when test="sortField == 'loginId'">usr.login_id</when>
+             <when test="sortField == 'nm'">usr.nm</when>
+             <when test="sortField == 'phone'">usr.phone</when>
+             <when test="sortField == 'rankNm'">rankNm</when>
+             <when test="sortField == 'roleNm'">roleNm</when>
+             <when test="sortField == 'typeNm'">typeNm</when>
+             <when test="sortField == 'approveYn'">usr.approve_yn</when>
+             <when test="sortField == 'regDate'">usr.REG_DATE</when>
+             <when test="sortField == 'useYn'">usr.use_yn</when>
+             <otherwise>usr.reg_date</otherwise>
+           </choose>
+           <choose>
+             <when test="sortDirection == 'desc'">DESC</when>
+             <otherwise>ASC</otherwise>
+           </choose>
+         </when>
+         <otherwise>usr.reg_date DESC</otherwise>
+       </choose>
+       , usr.login_id ASC
+     LIMIT #{recordPerPage} OFFSET #{offset}
+  </select>
+
+  <select id="selectUserDetail" parameterType="String" resultType="UserDTO">
+    SELECT usr.id, usr.login_id AS loginId  , usr.nm
+         , usr.birth, usr.gender, usr.phone                
+         , usr.rank_cd rankCd
+         , (SELECT NM FROM code WHERE grp='USER_RANK' AND CD = usr.rank_cd ) rankNm
+         , usr.role_cd roleCd
+         , (SELECT NM FROM code WHERE grp='USER_ROLE' AND CD = usr.role_cd ) roleNm
+         , usr.type_cd typeCd
+         , COALESCE((SELECT NM FROM code WHERE grp = 'USER_TYPE' AND cd = usr.type_cd), usr.type_cd) typeNm
+         , usr.comment
+         , usr.approve_yn approveYn, usr.use_yn useYn         , usr.del_yn delYn
+         , usr.reg_user_id regUserId
+         , (SELECT nm FROM user WHERE id = usr.reg_user_id) regUserNm
+         , DATE_FORMAT(STR_TO_DATE(usr.reg_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS regDate
+         , usr.upd_user_id updUserId
+         , (SELECT nm FROM user WHERE id = usr.upd_user_id) updUserNm
+         , DATE_FORMAT(STR_TO_DATE(usr.upd_date, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') AS updDate
+      FROM user usr
+     WHERE usr.id = #{id}
+  </select>
+
+  <!-- Login lookup is separate from the immutable primary key. -->
+  <select id="selectUserByLoginId" parameterType="String" resultType="UserDTO">
+    SELECT id, login_id loginId, login_pw loginPw, nm, birth, gender, phone,
+           rank_cd rankCd, role_cd roleCd,
+           use_yn useYn, del_yn delYn, approve_yn approveYn
+      FROM user
+     WHERE login_id = #{loginId}
+  </select>
+
+  <insert id="insertUser" parameterType="UserDTO">
+    INSERT INTO user
+         ( id, login_id    , login_pw         , nm
+         , birth, gender, phone       
+         , rank_cd     , role_cd    , type_cd, comment
+         , approve_yn, use_yn      , del_yn
+         , reg_user_id , reg_date   )
+    VALUES
+         ( #{id}, #{loginId}       , #{loginPw}      , #{nm}
+         , #{birth}, #{gender}, #{phone}    
+         , #{rankCd}   , #{roleCd}  , NULLIF(#{typeCd}, &apos;&apos;), #{comment}
+         , #{approveYn}, #{useYn}    , #{delYn}
+         , #{regUserId}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s') )
+  </insert>
+
+  <update id="updateUser" parameterType="UserDTO">
+    UPDATE user
+       SET upd_user_id = #{updUserId}
+       <if test="loginPw        != null and loginPw    != ''"> , login_pw   = #{loginPw} </if>
+       <if test="nm        != null and nm    != ''"> , nm         = #{nm} </if>
+       <if test="birth != null"> , birth = #{birth} </if>
+       <if test="gender != null"> , gender = #{gender} </if>
+       <if test="phone     != null                "> , phone      = #{phone} </if>
+       <if test="rankCd    != null                "> , rank_cd    = #{rankCd} </if>
+       <if test="roleCd    != null                "> , role_cd    = #{roleCd} </if>
+       <if test="typeCd    != null                "> , type_cd    = NULLIF(#{typeCd}, &apos;&apos;) </if>
+       <if test="comment   != null                "> , comment    = #{comment} </if>
+       <if test="approveYn != null and approveYn != ''"> , approve_yn = #{approveYn} </if>
+       <if test="useYn     != null and useYn != ''"> , use_yn      = #{useYn} </if>
+       <if test="delYn     != null and delYn != ''"> , del_yn      = #{delYn} </if>
+         , upd_date    = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+     WHERE id = #{id}
+  </update>
+
+  <update id="updateSelf" parameterType="map">
+    UPDATE user SET phone=#{phone}
+    <if test="loginPw != null and loginPw != ''">, login_pw=#{loginPw}</if>
+      , upd_user_id=#{id}, upd_date=DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+    WHERE id=#{id} AND use_yn='Y' AND del_yn='N'
+  </update>
+  <delete id="deleteUser" parameterType="String">
+    DELETE FROM user
+     WHERE id = #{id}
+  </delete>
+
+
+  <select id="selectMaxUserNumber" resultType="long" useCache="false" flushCache="true">
+    SELECT COALESCE(MAX(CAST(SUBSTRING(id, 2) AS UNSIGNED)), 0)
+    FROM user WHERE BINARY id REGEXP '^u[0-9]{1,7}$'
+  </select>
+
+
+</mapper>

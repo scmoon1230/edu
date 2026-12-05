@@ -1,0 +1,371 @@
+/* Base and workspace */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.5; background-color: #f8f9fa; color: #333; padding: 12px; }
+
+/* Content headers */
+
+.content-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+.content-header h2 { font-size: 20px; }
+
+/* Lists and tables */
+
+.content-card { background: white; padding: 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+.content-card-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; overflow-wrap: anywhere; font-size: 13px; color: #6c757d; }
+
+.content-card-info > span:first-child:nth-last-child(2), .content-card-info > span:first-child:nth-last-child(2) + span { grid-column: 1 / -1; }
+
+.content-card-title { font-size: 16px; font-weight: bold; margin-bottom: 8px; }
+
+.content-card-title a { color: #212529; text-decoration: none; }
+
+.content-empty { padding: 30px 0; text-align: center; color: #6c757d; font-size: 14px; }
+
+.content-list { display: flex; flex-direction: column; gap: 10px; }
+
+/* Forms and input controls */
+
+.form-card, .detail-card { background: #ffffff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 15px; }
+
+.form-control { width: 100%; height: 44px; padding: 8px 12px; font-size: 15px; border: 1px solid #ced4da; border-radius: 6px; background-color: #fff; outline: none; }
+
+.form-control:focus { border-color: #007bff; }
+
+.form-control:disabled { background-color: #e9ecef; color: #6c757d; }
+
+textarea.form-control { height: auto; resize: vertical; font-family: inherit; }
+
+.form-group { margin-bottom: 14px; }
+
+.form-group label { display: block; font-weight: bold; font-size: 14px; margin-bottom: 6px; color: #495057; }
+
+.form-group:has(.attachment-panel), .detail-item:has(.attachment-panel) { grid-column: 1 / -1; min-width: 0; }
+
+.id-check-row { display: flex; align-items: center; gap: 8px; }
+
+.id-check-row > .form-control { flex: 1; min-width: 0; }
+
+.id-check-row > .btn { flex: 0 0 auto; white-space: nowrap; }
+
+.checkbox-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 16px; width: 100%; padding: 10px 12px; border: 1px solid #ced4da; border-radius: 6px; background-color: #fff; }
+
+.checkbox-group label { display: flex; align-items: center; gap: 6px; font-weight: normal; font-size: 15px; color: #212529; margin-bottom: 0; padding: 6px 0; }
+
+.checkbox-group input[type="checkbox"] { width: 20px; height: 20px; accent-color: #007bff; }
+
+/* Buttons */
+
+.btn { flex: 1; display: inline-flex; justify-content: center; align-items: center; height: 44px; padding: 0 16px; font-size: 15px; font-weight: bold; border-radius: 6px; text-decoration: none; border: none; cursor: pointer; text-align: center; }
+
+.btn:active { opacity: 0.85; }
+
+.btn-danger { background-color: #dc3545; color: white; }
+
+.btn-group { display: flex; gap: 8px; margin-top: 15px; }
+
+.btn-primary { background-color: #007bff; color: white; }
+
+.btn-secondary { background-color: #6c757d; color: white; }
+
+.btn-write { display: inline-block; padding: 8px 16px; background-color: #007bff; color: white; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: bold; }
+
+/* Search panels */
+
+.search-panel { margin-bottom: 15px; }
+
+.search-panel .search-toggle { display: flex; align-items: center; min-height: 44px; padding: 0 14px 0 16px; background: #e8eef6; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 1px 3px rgba(0,0,0,0.12); color: #334155; font-size: 15px; font-weight: bold; cursor: pointer; list-style: none; }
+
+.search-panel .search-toggle::-webkit-details-marker { display: none; }
+
+.search-panel .search-toggle::after { content: "+"; margin-left: auto; color: #334155; font-size: 22px; line-height: 1; }
+
+.search-panel .search-toggle:hover { background: #dce5f0; border-color: #94a3b8; }
+
+.search-panel .search-toggle:focus-visible { outline: 3px solid rgba(37,99,235,0.3); outline-offset: 2px; }
+
+.search-panel[open] .search-toggle { border-radius: 8px 8px 0 0; }
+
+.search-panel[open] .search-toggle::after { content: "-"; }
+
+.search-panel-body { margin-bottom: 0; border-radius: 0 0 8px 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+/* Detail views */
+
+.detail-comment { white-space:pre-wrap; overflow-wrap:anywhere; }
+
+.detail-content { background-color: #f8f9fa; padding: 12px; border-radius: 6px; min-height: 120px; white-space: pre-wrap; word-break: break-all; font-family: inherit; font-size: 15px; }
+
+.detail-item { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: start; gap: 12px; min-width: 0; padding: 10px 0; border-bottom: 1px solid #f1f3f5; }
+
+.detail-item:has(.attachment-panel) { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.detail-item:last-child { border-bottom: none; }
+
+.detail-label { font-size: 12px; color: #868e96; margin-bottom: 0; }
+
+.detail-value { min-width: 0; font-size: 15px; color: #212529; overflow-wrap: anywhere; word-break: normal; }
+
+/* Attachments */
+
+.attachment-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.attachment-count { border-radius: 20px; padding: 2px 8px; background: #e8efff; color: #2455ba; font-size: 12px; }
+
+.attachment-delete input { width: 17px; height: 17px; margin: 0; accent-color: #c53030; cursor: pointer; }
+
+.attachment-delete:has(input:checked) .attachment-delete-default { display: none; }
+
+.attachment-delete:has(input:checked) .attachment-delete-selected { display: inline; }
+
+.attachment-delete-selected { display: none; }
+
+.attachment-download, .attachment-panel .attachment-delete { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 12px; border-radius: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; margin: 0; }
+
+.attachment-download { border: 1px solid #d3dff5; background: #f5f8ff; color: #2455ba; text-decoration: none; }
+
+.attachment-download:hover { background: #e8efff; }
+
+.attachment-empty { padding: 16px 16px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; color: #64748b; text-align: center; }
+
+.attachment-file { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+
+.attachment-heading { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 4px; margin-bottom: 12px; }
+
+.attachment-heading strong { display: inline-flex; flex: 0 1 auto; flex-wrap: wrap; min-width: 0; margin-right: 0; align-items: center; gap: 4px; font-size: 14px; }
+
+.attachment-hint { color: #64748b; font-size: 12px; }
+
+.attachment-images { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+
+.attachment-images:not(:empty) { margin-top: 16px; }
+
+.attachment-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+
+.attachment-name { color: #334155; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; min-width: 0; line-height: 1.5; }
+
+.attachment-name:hover { color: #1d4ed8; text-decoration: underline; }
+
+.attachment-panel { margin-top: 12px; color: #334155; font-size: 14px; }
+
+.attachment-panel .attachment-delete { border: 1px solid #e2e8f0; background: #fff; color: #64748b; cursor: pointer; }
+
+.attachment-panel .attachment-delete:has(input:checked) { color: #b42323; border-color: #eaa6a6; background: #fff0f0; }
+
+.attachment-panel a:focus-visible, .attachment-delete:has(input:focus-visible) { outline: 3px solid #93b4ff; outline-offset: 3px; }
+
+.attachment-preview { margin: 0; min-width: 0; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
+
+.attachment-preview img { display: block; width: 100%; max-width: 100%; height: auto; }
+
+.attachment-preview figcaption { padding: 10px 12px; border-top: 1px solid #e2e8f0; background: #fff; color: #64748b; font-size: 12px; overflow-wrap: anywhere; }
+
+.attachment-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; border: 1px solid #dfe6ee; border-radius: 10px; background: #fff; transition: background .15s, border-color .15s; }
+
+.attachment-list .attachment-file { flex-wrap: wrap; }
+
+.attachment-row:has(input:checked) { background: #fff5f5; border-color: #eaa6a6; }
+
+.attachment-type { display: grid; place-items: center; flex: 0 0 40px; height: 44px; border-radius: 8px; background: #f0f4fa; color: #526680; font-size: 10px; font-weight: 700; letter-spacing: .5px; }
+
+/* Screen mode controls */
+
+.screen-mode-button { padding: 6px 10px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; color: #495057; font-size: 13px; white-space: nowrap; cursor: pointer; }
+
+.screen-mode-button:hover { background: #f1f3f5; }
+
+.screen-mode-button:focus-visible { outline: 3px solid #93b4ff; outline-offset: 2px; }
+
+.screen-mode-form { flex-shrink: 0; margin: 0; }
+
+/* Responsive layouts */
+
+@media (max-width: 600px) {
+    .attachment-row { gap: 10px; padding: 12px; }
+    .attachment-actions { justify-content: flex-end; }
+
+}
+
+.user-list-id { font-size: 13px; color: #007bff; }
+
+.code-list-value { font-size: 13px; color: #007bff; }
+
+/* Attachment upload validation messages. */
+p.upload-error { color: #dc2626; }
+
+.attachment-size { flex-shrink: 0; white-space: nowrap; color: #64748b; font-size: 12px; }
+
+
+.attachment-download-all { flex-shrink: 0; cursor: pointer; font-family: inherit; }
+
+.attachment-download-all:disabled { cursor: wait; opacity: .6; }
+
+.attachment-download-status { margin-bottom: 12px; color: #64748b; font-size: 13px; overflow-wrap: anywhere; }
+
+
+.screen-spinner-overlay { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; background: rgba(15, 23, 42, .45); cursor: wait; }
+
+.screen-spinner-overlay[open] { display: flex; align-items: center; justify-content: center; }
+
+.screen-spinner-overlay::backdrop { background: transparent; }
+
+.screen-spinner-content { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 28px 36px; border-radius: 12px; background: #fff; color: #334155; box-shadow: 0 8px 32px #0f172a33; font-size: 15px; }
+
+.submit-spinner { display: inline-block; flex-shrink: 0; width: 40px; height: 40px; border: 4px solid #2563eb; border-right-color: transparent; border-radius: 50%; animation: submit-spin .7s linear infinite; }
+
+@keyframes submit-spin {
+    to { transform: rotate(360deg); }
+}
+
+[aria-busy="true"] button:disabled { cursor: wait; opacity: .65; }
+
+.form-submit-error { grid-column: 1 / -1; color: #dc2626; margin: 12px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .submit-spinner { animation: none; }
+}
+
+.btn-project-run { background-color: #047857; color: #ffffff; }
+
+
+.detail-card .attachment-images, .form-card .attachment-images { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Mobile attachment file cards. */
+.attachment-panel .attachment-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+
+.attachment-panel .attachment-row { min-width: 0; flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 4px; }
+
+.attachment-panel .attachment-file { width: 100%; align-items: flex-start; }
+
+.attachment-panel .attachment-name { font-size: 12px; }
+
+.attachment-panel .attachment-actions { width: 100%; justify-content: center; margin-top: auto; }
+
+.attachment-list .attachment-download, .attachment-list .attachment-delete { box-sizing: border-box; width: 100%; min-width: 0; gap: 3px; padding: 4px 2px; font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
+
+.attachment-list .attachment-delete input { flex-shrink: 0; }
+
+/* 프로젝트 진행 상태 */
+.project-in-progress { color: #15803d; font-weight: 700; }
+
+/* 공사시작일 2일 전이 지난 진행 상태 */
+.project-start-reminder { color: #dc2626; font-weight: 700; }
+
+.project-date-range { display: flex; align-items: center; gap: 8px; }
+.project-date-range .form-control { flex: 1; min-width: 0; width: 0; }
+.attachment-preview img { cursor: zoom-in; }
+.attachment-preview img:focus-visible { outline: 3px solid #93b4ff; outline-offset: -3px; }
+.attachment-image-dialog { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; margin: auto; padding: 8px; border: 0; box-sizing: border-box; background: transparent; overflow: hidden; }
+.attachment-image-dialog::backdrop { background: rgba(0, 0, 0, .9); }
+.attachment-image-dialog img { display: block; width: 100%; height: 100%; object-fit: contain; cursor: zoom-out; }
+button.btn-write { border: 0; cursor: pointer; font-family: inherit; }
+
+/* WAITING status in project and project-run lists. */
+.project-status-waiting { color: #7e22ce; font-weight: 700; }
+
+
+/* Shared action colors and interaction states for desktop and mobile. */
+.btn, .btn-write { --action-bg: #475569; --action-hover: #334155; --action-active: #1e293b; background: var(--action-bg); color: #ffffff; border-radius: 6px; transition: background-color 140ms ease, box-shadow 140ms ease; }
+.btn-primary, .btn-write { --action-bg: #2563eb; --action-hover: #1d4ed8; --action-active: #1e40af; }
+.btn-secondary { --action-bg: #475569; --action-hover: #334155; --action-active: #1e293b; }
+.btn-danger { --action-bg: #b91c1c; --action-hover: #991b1b; --action-active: #7f1d1d; }
+.btn-project-run { --action-bg: #047857; --action-hover: #065f46; --action-active: #064e3b; }
+.btn:focus-visible, .btn-write:focus-visible { background: var(--action-hover); color: #ffffff; outline: 3px solid #60a5fa; outline-offset: 3px; box-shadow: 0 0 0 2px #ffffff; }
+@media (hover: hover) {
+    .btn:hover, .btn-write:hover { background: var(--action-hover); color: #ffffff; filter: none; }
+}
+.btn:active, .btn-write:active { background: var(--action-active); color: #ffffff; opacity: 1; filter: none; }
+.btn:is(:disabled, [aria-disabled="true"]), .btn-write:is(:disabled, [aria-disabled="true"]) { background: #e2e8f0; color: #64748b; box-shadow: none; opacity: 1; filter: none; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+    .btn, .btn-write { transition: none; }
+}
+
+
+/* Keep action controls rounded, including buttons without a .btn class. */
+button, input[type="button"], input[type="submit"], input[type="reset"], .btn, .btn-write, .screen-mode-button, .list-workspace .btn-excel { border-radius: 10px; }
+.pagination button { border-radius: 8px; }
+
+.attachment-image-dialog[open] { display: flex; flex-direction: column; gap: 8px; }
+.attachment-image-stage { flex: 1; min-height: 0; min-width: 0; }
+.attachment-image-controls { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; width: 100%; max-width: 900px; margin: 0 auto; color: #fff; }
+.attachment-image-controls button { border: 1px solid rgba(255, 255, 255, .5); border-radius: 6px; padding: 10px 12px; background: rgba(0, 0, 0, .65); color: #fff; font: inherit; white-space: nowrap; cursor: pointer; }
+.attachment-image-controls button:disabled { opacity: .4; cursor: default; }
+.attachment-image-controls button:focus-visible { outline: 3px solid #93b4ff; outline-offset: 2px; }
+.attachment-image-caption { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 13px; }
+
+/* Group the fields shown for permit projects. */
+.project-permit-section, .project-inspection-section, .project-agree-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 14px; grid-column: 1 / -1; min-width: 0; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+.project-permit-section[hidden], .project-inspection-section[hidden], .project-agree-section[hidden] { display: none; }
+.project-permit-section > .form-group, .project-inspection-section > .form-group, .project-agree-section > .form-group { min-width: 0; margin-bottom: 0; }
+.form-card .project-permit-section, .form-card .project-inspection-section, .form-card .project-agree-section { margin-bottom: 14px; }
+
+
+.project-permit-section > .project-drawing-attachments, .project-inspection-section > .project-drawing-attachments, .project-agree-section > .project-drawing-attachments { grid-column: 1 / -1; }
+
+
+.project-type-tabs { display: flex; grid-column: 1 / -1; gap: 6px; border-bottom: 1px solid #cbd5e1; margin-bottom: 0; }
+.project-type-tabs [role="tab"] { flex: 1; padding: 12px 8px; border: 1px solid transparent; border-top: 3px solid transparent; background: #f1f5f9; color: #334155; font: inherit; font-size: 16px; font-weight: 700; line-height: 1.5; cursor: pointer; }
+.project-type-tabs [role="tab"][aria-selected="true"] { color: #1d4ed8; border-top-color: #2563eb; background: #eff6ff; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.project-type-tabs [role="tab"]:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
+
+/* Distinguish each project type panel with a stronger border. */
+.project-agree-section { --project-panel-color: #2563eb; }
+.project-permit-section { --project-panel-color: #15803d; }
+.project-inspection-section { --project-panel-color: #7c3aed; }
+.project-agree-section, .project-permit-section, .project-inspection-section { border: 2px solid var(--project-panel-color); border-left-width: 6px; }
+.project-type-tabs [data-project-tab="agree"][aria-selected="true"] { color: #1d4ed8; border-top-color: #2563eb; background: #eff6ff; }
+.project-type-tabs [data-project-tab="permit"][aria-selected="true"] { color: #15803d; border-top-color: #15803d; background: #f0fdf4; }
+.project-type-tabs [data-project-tab="inspection"][aria-selected="true"] { color: #7c3aed; border-top-color: #7c3aed; background: #f5f3ff; }
+
+/* EDU-specific student controls and visibility. */
+/* Preserve hidden state when button styles set display. */
+.btn[hidden] { display: none !important; }
+.student-date-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.student-date-range .form-control {
+    flex: 1;
+    min-width: 0;
+    width: 0;
+}
+
+.list-registration-date { grid-column: 1 / -1; justify-self: end; }
+
+.assignment-dialog[hidden] { display: none; }
+.assignment-dialog { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.assignment-dialog-panel { background: white; border-radius: 8px; padding: 20px; width: min(640px, 100%); max-height: 90vh; overflow: auto; }
+.assignment-tree { max-height: 50vh; overflow: auto; margin: 12px 0; }
+.assignment-tree ul { list-style: none; padding-left: 20px; }
+.assignment-tree li { margin: 8px 0; }
+#assignmentSelected > div { margin: 6px 0; }
+.assignment-tree-toggle { margin-right: 6px; min-width: 26px; cursor: pointer; }
+.assignment-tree ul[hidden] { display: none; }
+
+.user-unapproved { color: #b91c1c; font-weight: 700; }
+
+.gender-field { display: flex; align-items: center; gap: 16px; }
+.gender-field > label { flex: 0 0 auto; margin-bottom: 0; }
+.gender-options { display: flex; flex-wrap: nowrap; align-items: center; gap: 24px; min-height: 42px; }
+.form-group .gender-options label { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-weight: normal; color: #495057; cursor: pointer; }
+.gender-options input[type="radio"] { width: 16px; height: 16px; margin: 0; accent-color: #2563eb; }
+.gender-options input[type="radio"]:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.student-attendance { margin: 4px 0; }
+.student-attendance summary { cursor: pointer; color: #1d4ed8; }
+.student-attendance-days { display: grid; gap: 4px; margin: 8px 0 12px; }
+.student-attendance-day { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 5px 8px; background: #f8fafc; border-radius: 4px; }
+.student-attendance-day span:last-child { overflow-wrap: anywhere; }
+.student-attendance-open { padding: 0; border: 0; background: none; color: #1d4ed8; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+.student-attendance-dialog { margin: auto; padding: 0; border: 0; border-radius: 8px; max-width: calc(100% - 32px); max-height: 90vh; }
+.student-attendance-dialog::backdrop { background: rgba(0,0,0,.5); }
+.student-attendance-dialog .assignment-dialog-panel { max-height: 90vh; }
+.student-attendance-absent { color: #b91c1c; font-weight: 700; }
+
+.student-current-org { grid-column: 1 / -1; }
+
+
+.student-attendance-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.student-workspace .btn-excel:disabled { opacity: .55; cursor: wait; }

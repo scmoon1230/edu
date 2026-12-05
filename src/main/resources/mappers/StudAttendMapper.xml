@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yesys.studattend.StudAttendMapper">
+  <select id="attendanceYears" resultType="string">
+    SELECT DISTINCT SUBSTRING(day,1,4) FROM attend
+     WHERE day REGEXP '^[0-9]{8}$' AND SUBSTRING(day,1,4) != '0000'
+     ORDER BY 1 DESC
+  </select>
+  <select id="attendanceForReport" parameterType="map" resultType="map">
+    SELECT a.student_id AS studentId, a.day AS day, a.attend_yn AS attendYn
+      FROM attend a
+      JOIN student s ON s.id=a.student_id
+     WHERE a.day &gt;= CONCAT(#{year},'0101') AND a.day &lt;= CONCAT(#{year},'1231')
+       AND s.use_yn='Y' AND s.del_yn='N'
+       AND EXISTS (SELECT 1 FROM assign assignment
+          WHERE assignment.person_id=a.student_id AND assignment.year=#{year} AND assignment.org_id=a.org_id
+          <if test="search.teacherId != null">
+            <choose>
+              <when test="search.accessibleOrgs != null and !search.accessibleOrgs.isEmpty()">
+                AND <foreach collection="search.accessibleOrgs" item="org" open="(" separator=" OR " close=")">
+                    (assignment.year=#{org.year} AND assignment.org_id=#{org.orgId})
+                </foreach>
+              </when>
+              <otherwise>AND 1=0</otherwise>
+            </choose>
+          </if>)
+  </select>
+</mapper>

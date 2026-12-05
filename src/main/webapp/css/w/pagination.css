@@ -1,0 +1,80 @@
+.pagination-footer {
+    display: grid;
+    grid-template-columns: minmax(64px, 1fr) minmax(0, 4fr) minmax(64px, 1fr);
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 10px;
+}
+.pagination-footer > * {
+    min-width: 0;
+}
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pagination button {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #495057;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.pagination button:hover {
+    border-color: #007bff;
+    color: #007bff;
+    background-color: #f8fbff;
+}
+
+.pagination button.active {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 123, 255, 0.2);
+}
+
+.pagination button:focus-visible {
+    outline: 3px solid rgba(0, 123, 255, 0.2);
+    outline-offset: 2px;
+}
+.pagination-total {
+    justify-self: start;
+    color: #495057;
+    font-size: 14px;
+    line-height: 40px;
+    overflow-wrap: anywhere;
+}
+
+.pagination-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+.pagination-actions .btn-write {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 12px;
+    white-space: nowrap;
+}
+
+.pagination-footer { grid-template-columns: max-content minmax(0, 1fr) max-content; }
+.pagination-total { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.record-per-page { box-sizing: border-box; width: auto; min-height: 36px; margin: 0 0 0 2px; padding: 4px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; color: #495057; font-size: 14px; }
+.record-per-page:focus-visible { outline: 3px solid #93b4ff; outline-offset: 2px; }

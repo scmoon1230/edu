@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yesys.student.StudentMapper">
+
+  <sql id="search">
+    WHERE 1=1
+    <if test="teacherId != null">
+      AND EXISTS (
+        SELECT 1 FROM assign student
+        WHERE student.person_id=s.id
+        <choose>
+          <when test="accessibleOrgs != null and !accessibleOrgs.isEmpty()">
+            AND <foreach collection="accessibleOrgs" item="org" open="(" separator=" OR " close=")">
+              (student.year=#{org.year} AND student.org_id=#{org.orgId})
+            </foreach>
+          </when>
+          <otherwise>AND 1=0</otherwise>
+        </choose>
+      )
+    </if>
+    <if test="searchNm != null and searchNm != ''">AND UPPER(s.nm) LIKE CONCAT('%', UPPER(#{searchNm}), '%')</if>
+    <if test="searchBirthFrom != null and searchBirthFrom != ''">AND REPLACE(s.birth,'-','') &gt;= REPLACE(#{searchBirthFrom},'-','')</if>
+    <if test="searchBirthTo != null and searchBirthTo != ''">AND REPLACE(s.birth,'-','') &lt;= REPLACE(#{searchBirthTo},'-','')</if>
+    <if test="searchPhone != null and searchPhone != ''">AND UPPER(s.phone) LIKE CONCAT('%', UPPER(#{searchPhone}), '%')</if>
+    <if test="searchUseYn != null and searchUseYn != ''">AND s.use_yn=#{searchUseYn}</if>
+    <if test="searchDelYn != null and searchDelYn != ''">AND s.del_yn=#{searchDelYn}</if>
+  </sql>
+  
+  <sql id="columns">
+    s.id,s.nm,s.birth,s.phone,s.guardian,s.gender,s.school,s.addr,s.topic,s.`comment` AS `comment`,s.use_yn useYn,s.del_yn delYn,
+    s.REG_USER_ID regUserId,s.UPD_USER_ID updUserId,
+    (SELECT nm FROM user WHERE id=s.REG_USER_ID) regUserNm,
+    (SELECT nm FROM user WHERE id=s.UPD_USER_ID) updUserNm,
+    DATE_FORMAT(STR_TO_DATE(s.REG_DATE,'%Y%m%d%H%i%s'),'%Y-%m-%d %H:%i:%s') regDate,
+    DATE_FORMAT(STR_TO_DATE(s.UPD_DATE,'%Y%m%d%H%i%s'),'%Y-%m-%d %H:%i:%s') updDate
+  </sql>
+  
+  <select id="organizationNodes" resultType="map">
+    SELECT `year` AS year, id AS orgId, parent_id AS parentId FROM org
+  </select>
+
+  <select id="studentAttendance" parameterType="string" resultType="map">
+    SELECT day, org_id AS orgId, attend_yn AS attendYn, `comment` AS `comment`
+      FROM attend WHERE student_id=#{id} ORDER BY day
+  </select>
+  
+  <select id="count" parameterType="StudentDTO" resultType="int">
+    SELECT COUNT(*) FROM student s <include refid="search"/>
+  </select>
+  
+  <select id="list" parameterType="StudentDTO" resultType="StudentDTO">
+    SELECT <include refid="columns"/>,
+      <include refid="com.yesys.assign.AssignMapper.studentListOrgNm"/> orgNm
+      FROM student s <include refid="search"/>
+  ORDER BY <choose>
+      <when test="sortField == 'id'">s.id</when>
+      <when test="sortField == 'nm'">s.nm</when>
+      <when test="sortField == 'birth'">s.birth</when>
+      <when test="sortField == 'phone'">s.phone</when>
+      <when test="sortField == 'orgNm'">orgNm</when>
+      <when test="sortField == 'useYn'">s.use_yn</when>
+      <when test="sortField == 'regDate'">s.REG_DATE</when>
+      <otherwise>s.nm</otherwise>
+    </choose>
+    <choose><when test="sortDirection == 'desc'">DESC</when>
+            <otherwise>ASC</otherwise>
+    </choose>
+        , s.id ASC
+    LIMIT #{recordPerPage} OFFSET #{offset}
+  </select>
+  
+  <select id="detail" parameterType="String" resultType="StudentDTO">
+    SELECT <include refid="columns"/>
+      FROM student s WHERE s.id=#{id}
+  </select>
+  
+
+  <select id="countSameStudent" parameterType="StudentDTO" resultType="int" useCache="false" flushCache="true">
+    SELECT COUNT(*) FROM student WHERE nm=#{nm} AND REPLACE(birth,'-','')=#{birth}
+  </select>
+  <select id="findImportOrganization" parameterType="map" resultType="string">
+    SELECT id FROM org WHERE `year`=#{year} AND (nm=#{name} OR id=#{name}) AND use_yn='Y' AND del_yn='N'
+  </select>
+
+  <select id="maxNumber" resultType="long" useCache="false" flushCache="true">
+    SELECT COALESCE(MAX(CAST(SUBSTRING(id,2) AS UNSIGNED)),0)
+    FROM student WHERE BINARY id REGEXP '^s[0-9]{10}$'
+  </select>
+  
+  <insert id="insert" parameterType="StudentDTO">
+    INSERT INTO student
+         ( id,nm,birth,phone,guardian,gender,school,addr,topic,`comment`
+         , use_yn,del_yn,REG_USER_ID,REG_DATE)
+    VALUES
+         ( #{id},#{nm},#{birth},#{phone},#{guardian},#{gender},#{school},#{addr},#{topic},#{comment}
+         , #{useYn},'N',#{regUserId},DATE_FORMAT(NOW(),'%Y%m%d%H%i%s'))
+  </insert>
+  
+  <update id="update" parameterType="StudentDTO">
+    UPDATE student SET nm=#{nm},birth=#{birth}
+         , phone=#{phone},guardian=#{guardian},gender=#{gender},school=#{school}
+         , addr=#{addr},topic=#{topic},`comment`=#{comment},use_yn=#{useYn}
+         , UPD_USER_ID=#{updUserId},UPD_DATE=DATE_FORMAT(NOW(),'%Y%m%d%H%i%s')
+     WHERE id=#{id} AND del_yn='N'
+  </update>
+  
+  <update id="delete" parameterType="StudentDTO">
+    UPDATE student
+       SET del_yn='Y'
+         , UPD_USER_ID=#{updUserId},UPD_DATE=DATE_FORMAT(NOW(),'%Y%m%d%H%i%s')
+     WHERE id=#{id}
+  </update>
+
+</mapper>

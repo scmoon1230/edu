@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yesys.prprt.PrprtMapper">
+  <sql id="searchCondition">
+    WHERE 1=1
+    <if test="searchPrprtKey != null and searchPrprtKey != ''">AND UPPER(p.prprt_key) LIKE CONCAT('%', UPPER(#{searchPrprtKey}), '%')</if>
+    <if test="searchPrprtValue != null and searchPrprtValue != ''">AND UPPER(p.prprt_value) LIKE CONCAT('%', UPPER(#{searchPrprtValue}), '%')</if>
+    <if test="searchDefaultValue != null and searchDefaultValue != ''">AND UPPER(p.default_value) LIKE CONCAT('%', UPPER(#{searchDefaultValue}), '%')</if>
+    <if test="searchUseYn != null and searchUseYn != ''">AND p.use_yn = #{searchUseYn}</if>
+    <if test="searchDelYn != null and searchDelYn != ''">AND p.del_yn = #{searchDelYn}</if>
+  </sql>
+  <sql id="columns">
+    p.prprt_key prprtKey, p.prprt_value prprtValue, p.default_value defaultValue, p.`comment` AS `comment`,
+    p.use_yn useYn, p.del_yn delYn, p.REG_USER_ID regUserId,
+    (SELECT nm FROM user WHERE id=p.REG_USER_ID) regUserNm,
+    DATE_FORMAT(STR_TO_DATE(p.REG_DATE, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') regDate,
+    p.UPD_USER_ID updUserId, (SELECT nm FROM user WHERE id=p.UPD_USER_ID) updUserNm,
+    DATE_FORMAT(STR_TO_DATE(p.UPD_DATE, '%Y%m%d%H%i%s'), '%Y-%m-%d %H:%i:%s') updDate
+  </sql>
+  <select id="selectPrprtCount" parameterType="PrprtDTO" resultType="int">
+    SELECT COUNT(*) FROM prprt p <include refid="searchCondition"/>
+  </select>
+  <select id="selectPrprtList" parameterType="PrprtDTO" resultType="PrprtDTO">
+    SELECT <include refid="columns"/> FROM prprt p <include refid="searchCondition"/>
+    ORDER BY
+    <choose>
+      <when test="sortField == 'prprtValue'">p.prprt_value</when>
+      <when test="sortField == 'defaultValue'">p.default_value</when>
+      <when test="sortField == 'regDate'">p.REG_DATE</when>
+      <when test="sortField == 'useYn'">p.use_yn</when>
+      <otherwise>p.prprt_key</otherwise>
+    </choose>
+    <choose><when test="sortDirection == 'desc'">DESC</when><otherwise>ASC</otherwise></choose>, p.prprt_key ASC
+    LIMIT #{recordPerPage} OFFSET #{offset}
+  </select>
+  <select id="selectPrprtDetail" parameterType="String" resultType="PrprtDTO">
+    SELECT <include refid="columns"/> FROM prprt p WHERE p.prprt_key=#{value}
+  </select>
+  <insert id="insertPrprt" parameterType="PrprtDTO">
+    INSERT INTO prprt (prprt_key, prprt_value, default_value, `comment`, use_yn, del_yn, REG_USER_ID, REG_DATE)
+    VALUES (#{prprtKey}, #{prprtValue}, #{defaultValue}, #{comment}, #{useYn}, #{delYn}, #{regUserId}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'))
+  </insert>
+  <update id="updatePrprt" parameterType="PrprtDTO">
+    UPDATE prprt SET UPD_USER_ID=#{updUserId}, UPD_DATE=DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+    <choose>
+      <when test='delYn == "Y"'>, del_yn='Y'</when>
+      <otherwise>, prprt_value=#{prprtValue}, default_value=#{defaultValue}, `comment`=#{comment}, use_yn=#{useYn}</otherwise>
+    </choose>
+    WHERE prprt_key=#{prprtKey}
+  </update>
+  <delete id="deletePrprt" parameterType="String">DELETE FROM prprt WHERE prprt_key=#{value}</delete>
+</mapper>
