@@ -26,17 +26,12 @@
             <input type="hidden" name="sortField" value="<c:out value='${userSearch.sortField}' />">
             <input type="hidden" name="sortDirection" value="<c:out value='${userSearch.sortDirection}' />">
 			<div class="form-group">
-				<label for="searchNm">이름</label>
-				<input type="text" id="searchNm" name="searchNm" class="form-control" value="${userSearch.searchNm}">
-			</div>
-			<div class="form-group">
 				<label for="searchLoginId">로그인 아이디</label>
 				<input type="text" id="searchLoginId" name="searchLoginId" class="form-control" value="${userSearch.searchLoginId}">
 			</div>
-			<!--
 			<div class="form-group">
-				<label for="searchPhone">전화</label>
-				<input type="text" id="searchPhone" name="searchPhone" class="form-control" value="${userSearch.searchPhone}">
+				<label for="searchNm">이름</label>
+				<input type="text" id="searchNm" name="searchNm" class="form-control" value="${userSearch.searchNm}">
 			</div>
 			<div class="form-group">
 				<label for="searchRankCd">직급</label>
@@ -44,12 +39,12 @@
 					<option value="">-- 전체 --</option>
 					<c:forEach var="code" items="${globalCodeList}">
 						<c:if test="${code.grp == 'USER_RANK'}">
-							<option value="${code.cd}" ${code.cd == userSearch.searchRankCd ? 'selected' : ''}>${code.nm}</option>
+							<option value="<c:out value='${code.cd}' />" ${code.cd == userSearch.searchRankCd ? 'selected' : ''}><c:out value="${code.nm}" /></option>
 						</c:if>
 					</c:forEach>
 				</select>
 			</div>
-			 -->
+		<c:if test="${sessionScope.loginUser.roleCd eq 'MANAGER' || sessionScope.loginUser.roleCd eq 'ADMIN'}">
 			<div class="form-group">
 				<label for="searchRoleCd">역할</label>
 				<select id="searchRoleCd" name="searchRoleCd" class="form-control">
@@ -72,7 +67,6 @@
                     </c:forEach>
                 </select>
             </div>
-		<c:if test="${sessionScope.loginUser.roleCd eq 'MANAGER' || sessionScope.loginUser.roleCd eq 'ADMIN'}">
 			<div class="form-group">
                 <label for="searchApproveYn">승인여부</label>
                 <select id="searchApproveYn" name="searchApproveYn" class="form-control">

@@ -55,8 +55,12 @@
                     <c:when test="${empty user.assignments}">미지정</c:when>
                     <c:otherwise>
                         <c:forEach var="assignment" items="${user.assignments}">
-                            <div><c:choose><c:when test="${empty assignment.year}">연도 미지정</c:when><c:otherwise><c:out value="${assignment.year}" />년</c:otherwise></c:choose>:
-                                <c:out value="${empty assignment.orgNm ? assignment.orgId : assignment.orgNm}" /></div>
+                            <div><c:choose>
+                            		<c:when test="${empty assignment.year}">연도 미지정</c:when>
+                            		<c:otherwise><c:out value="${assignment.year}" />년</c:otherwise>
+                            	</c:choose>:
+                                <c:out value="${empty assignment.orgNm ? assignment.orgId : assignment.orgNm}" />
+                            </div>
                         </c:forEach>
                     </c:otherwise>
                 </c:choose>
@@ -102,7 +106,9 @@
 	</c:if>
 	</c:if>
 		<div class="btn-group">
-            <c:if test="${user.approveYn eq 'N' and user.delYn ne 'Y' and (sessionScope.loginUser.roleCd eq 'MANAGER' or sessionScope.loginUser.roleCd eq 'ADMIN')}"><button type="button" class="btn btn-primary" onclick="approveUser();">승인하기</button></c:if>
+            <c:if test="${user.approveYn eq 'N' and user.delYn ne 'Y' and (sessionScope.loginUser.roleCd eq 'MANAGER' or sessionScope.loginUser.roleCd eq 'ADMIN')}">
+            	<button type="button" class="btn btn-primary" onclick="approveUser();">승인하기</button>
+            </c:if>
 			<c:if test="${sessionScope.loginUser.loginId == user.regUserId || sessionScope.loginUser.roleCd eq 'MANAGER' || sessionScope.loginUser.roleCd eq 'ADMIN'}">
 				<button type="button" class="btn btn-danger" onclick="deleteUser();">삭제</button>
 				<button type="button" class="btn btn-secondary" onclick="goUserUpdate();">수정</button>

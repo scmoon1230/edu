@@ -4,7 +4,7 @@
 
   <select id="selectAssignments" parameterType="list" resultType="map">
     SELECT a.person_id AS personId, a.`year` AS year, a.org_id AS orgId,
-           NULLIF(CONCAT_WS(' / ',
+           NULLIF(CONCAT_WS(' ',
              CASE WHEN gp.id != 'EDU' THEN COALESCE(NULLIF(gp.nm,''),gp.id) END,
              CASE WHEN p.id != 'EDU' THEN COALESCE(NULLIF(p.nm,''),p.id) END,
              COALESCE(NULLIF(o.nm,''),NULLIF(a.org_id,''))), '') AS orgNm
@@ -67,7 +67,7 @@
     INSERT INTO assign (`year`,org_id,person_id) VALUES (#{year},#{orgId},#{personId})
   </insert>
 
-  <sql id="userListOrgNm">(SELECT NULLIF(CONCAT_WS(' / ',
+  <sql id="userListOrgNm">(SELECT NULLIF(CONCAT_WS(' ',
                        CASE WHEN grandparent.id != 'EDU' THEN COALESCE(NULLIF(grandparent.nm, ''), grandparent.id) END,
                        CASE WHEN parent.id != 'EDU' THEN COALESCE(NULLIF(parent.nm, ''), parent.id) END,
                        COALESCE(NULLIF(dept.nm, ''), NULLIF(a.org_id, ''))), '')
@@ -79,7 +79,7 @@
              ORDER BY a.`year` DESC, a.org_id ASC LIMIT 1)
   </sql>
 
-  <sql id="studentListOrgNm">(SELECT NULLIF(CONCAT_WS(' / ',
+  <sql id="studentListOrgNm">(SELECT NULLIF(CONCAT_WS(' ',
         CASE WHEN gp.id != 'EDU' THEN COALESCE(NULLIF(gp.nm,''),gp.id) END,
         CASE WHEN p.id != 'EDU' THEN COALESCE(NULLIF(p.nm,''),p.id) END,
         COALESCE(NULLIF(o.nm,''),NULLIF(a.org_id,''))), '')

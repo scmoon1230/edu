@@ -20,9 +20,9 @@ public class StudentController {
     public void access(HttpServletRequest req) {
         UserDTO login=CommUtil.getLoginUser(req);
         if(login==null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-        String path = req.getRequestURI().substring(req.getContextPath().length());
-        boolean listRequest = "/student/list".equals(path) || "/student/listContent".equals(path) || "/student/excel".equals(path);
-        if(!listRequest && !"ADMIN".equals(login.getRoleCd()) && !"MANAGER".equals(login.getRoleCd()) && !"TE".equals(login.getRankCd())) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        //String path = req.getRequestURI().substring(req.getContextPath().length());
+        //boolean listRequest = "/student/list".equals(path) || "/student/listContent".equals(path) || "/student/excel".equals(path);
+        //if(!listRequest && !"ADMIN".equals(login.getRoleCd()) && !"MANAGER".equals(login.getRoleCd()) && !"TE".equals(login.getRankCd())) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
 
     @InitBinder("studentForm")
@@ -98,23 +98,33 @@ public class StudentController {
     }
 
     @GetMapping("/student/write")
-    public String write(HttpServletRequest req) { return view(req,"write"); }
+    public String write(HttpServletRequest req) {
+    	return view(req,"write");
+    }
+    
     @RequestMapping(value="/student/detail",method={RequestMethod.GET,RequestMethod.POST})
     public String detail(@RequestParam("id") String id,HttpServletRequest req,Model model) {
-    	StudentDTO item=require(id); model.addAttribute("student",item); model.addAttribute("attendanceGroups", attendanceGroups(item));
-    	model.addAttribute("attachments",attachService.list("student", item.getId()));return view(req,"detail");
+    	StudentDTO item=require(id);
+    	model.addAttribute("student",item);
+    	model.addAttribute("attendanceGroups", attendanceGroups(item));
+    	model.addAttribute("attachments",attachService.list("student", item.getId()));
+    	return view(req,"detail");
     }
 
     @RequestMapping(value="/student/update",method={RequestMethod.GET,RequestMethod.POST})
     public String update(@RequestParam("id") String id,HttpServletRequest req,Model model) {
-        StudentDTO item=require(id);if("Y".equals(item.getDelYn())) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        model.addAttribute("student",item);model.addAttribute("organizationOwner",item);
+        StudentDTO item=require(id);
+        if("Y".equals(item.getDelYn())) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        model.addAttribute("student",item);
+        model.addAttribute("organizationOwner",item);
         model.addAttribute("attachments",attachService.list("student", item.getId()));
         return view(req,"update");
     }
 
     @PostMapping(value="/student/doWrite",produces="application/json")
-    public ResponseEntity<?> create(@ModelAttribute("studentForm") StudentDTO item,HttpServletRequest req) { return save(item,req,true); }
+    public ResponseEntity<?> create(@ModelAttribute("studentForm") StudentDTO item,HttpServletRequest req) {
+    	return save(item,req,true);
+    }
 
     @PostMapping(value="/student/doUpdate",produces="application/json")
     public ResponseEntity<?> edit(@ModelAttribute("studentForm") StudentDTO item,HttpServletRequest req) { return save(item,req,false); }
