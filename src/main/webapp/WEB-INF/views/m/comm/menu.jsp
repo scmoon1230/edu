@@ -53,9 +53,9 @@
 			<a href="<c:url value='/attend/list' />">출석부</a>
 			<a href="<c:url value='/studattend/list' />">출석기록</a>
 			<a href="<c:url value='/student/list' />">학생</a>
+			<a href="<c:url value='/user/list' />">교사</a>
 		<c:if test="${sessionScope.loginUser.roleCd eq 'MANAGER' || sessionScope.loginUser.roleCd eq 'ADMIN'}">
 			<a href="<c:url value='/assign/list' />">편성</a>
-			<a href="<c:url value='/user/list' />">교사</a>
 			<a href="<c:url value='/org/list' />">부서</a>
 			<a href="<c:url value='/dashboard/general' />">상황판</a>
 		<c:if test="${sessionScope.loginUser.roleCd eq 'ADMIN'}">
